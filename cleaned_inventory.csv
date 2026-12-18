@@ -1,0 +1,31 @@
+id,raw_property_name,clean_property_name,parent_brand,platform_type,cpm_inr,monthly_users,languages,content_category,audience_segments,metro_affinity,confidence_level,data_quality_flag
+1,JioHotstar,JioHotstar (OTT),JioStar,OTT,155,350000000,"Hindi, English, Tamil, Telugu",Entertainment,"Women 25-34 Metro, Mass Family, Male 18-34",High,High,Clean
+2,DramaBox - Stream Drama Shorts,DramaBox,StoryMatrix,OTT,155,7350000,"Hindi, English",Micro-Drama,Women 25-34 Metro,High,Medium,"Vertical micro-drama format; high female 18-34 skew, variable UGC-style brand safety"
+3,Hindi News:Aaj Tak Live TV App,Aaj Tak Live TV App,India Today Group,OTT,110,15000000,Hindi,News,"Mass Family, Male 18-34",Medium,High,Live news stream classified under OTT; overlaps with aajtak.in web reach
+4,"ZEE5: Movies, TV Shows, Series",ZEE5 (OTT),Zee Entertainment,OTT,180,79000000,"Hindi, English, Tamil, Telugu",Entertainment,"Women 25-34 Metro, Mass Family",High,High,Clean
+5,Viki: Asian Dramas & Movies,Rakuten Viki,Rakuten Viki,OTT,180,800000,"English, Korean/Asian",Entertainment,Women 25-34 Metro,High,Medium,Niche K-drama/Asian OTT with strong metro female 18-34 engagement; English subtitles
+6,JioTV+: LiveTV & OTTs,JioTV+ (OTT),Reliance Jio,OTT,155,18000000,"Hindi, English, Tamil, Telugu",Entertainment,"Mass Family, Women 25-34 Metro",High,High,Identical 18M reach reported on both OTT and CTV rows; likely shared user base
+7,Sun NXT - Live TV & Movies,Sun NXT,Sun TV Network,OTT,245,12500000,"Tamil, Telugu",Entertainment,Mass Family,Medium,High,Primarily South Indian regional languages
+8,Plex: Find Movies & TV Shows,Plex,Plex Inc.,OTT,265,200000,English,Entertainment,"Affluent Metro, Male 18-34",High,Medium,AVOD/FAST niche in India; CPM (265) exceeds 250 cap
+9,Soda Reels - Drama & show,Soda Reels,Soda Reels,OTT,110,150000,"English, Hindi",Micro-Drama,Women 25-34 Metro,Medium,Low,Emerging short-drama app; unverified Indian MAU disclosure
+10,Fun Drama - Watch Short Dramas,Fun Drama,Fun Drama,OTT,155,50000,English,Micro-Drama,Women 25-34 Metro,Medium,Low,Very small scale (50K); low confidence on Indian audience composition
+11,Coolita Channel,Coolita Channel,Coolita OS,CTV,205,2000000,"Hindi, English",FAST/OEM,Mass Family,Low,Low,Budget smart-TV OS FAST channels; Tier-2/3 skew
+12,JioHotstar,JioHotstar (CTV),JioStar,CTV,220,35000000,"Hindi, English, Tamil, Telugu",Entertainment,"Women 25-34 Metro, Mass Family, Affluent Metro",High,High,Clean
+13,Jiotv+,JioTV+ (CTV),Reliance Jio,CTV,165,18000000,"Hindi, English, Tamil, Telugu",Entertainment,"Mass Family, Women 25-34 Metro",High,High,Duplicate casing; overlaps with Jio Set-Top Box (15M) and JioTV+ OTT (18M)
+14,Browser TV Web - BrowseHere,BrowseHere TV Browser,TCL / BrowseHere,CTV,220,3000000,"English, Hindi",FAST/OEM,Mass Family,Medium,Low,CTV web browser utility rather than native OTT app
+15,TCL CHANNEL,TCL Channel,TCL Electronics,CTV,220,3500000,"English, Hindi",FAST/OEM,Mass Family,Medium,Medium,OEM FAST aggregator on TCL smart TVs
+16,Jio Setup Box,Jio Set-Top Box,Reliance Jio,CTV,165,15000000,"Hindi, English, Tamil, Telugu",FAST/OEM,Mass Family,High,High,Hardware/STB launcher inventory (typo Setup for Set-Top); overlaps with JioTV+
+17,Xiaomi TV+: Watch Live TV,Xiaomi TV+,Xiaomi,CTV,245,5846400,"Hindi, English",FAST/OEM,"Mass Family, Affluent Metro",High,Medium,OEM FAST service on Xiaomi/Redmi TVs
+18,SAMSUNG TV PLUS,Samsung TV Plus,Samsung,CTV,330,8000000,"Hindi, English",FAST/OEM,"Affluent Metro, Women 25-34 Metro",High,Medium,"Premium metro CTV households, but CPM (330) exceeds 250 cap"
+19,"ZEE5: Movies, TV Shows, Series",ZEE5 (CTV),Zee Entertainment,CTV,235,7500000,"Hindi, English, Tamil, Telugu",Entertainment,"Women 25-34 Metro, Mass Family",High,High,Clean
+20,MovieArk: Stream Movies & Live,MovieArk,MovieArk,CTV,220,1245600,"English, Hindi",FAST/OEM,Mass Family,Medium,Low,Third-party CTV aggregation app; limited third-party verification
+21,moneycontrol.com,Moneycontrol,Network18,Web,85,44860000,"English, Hindi",News,"Affluent Metro, Male 18-34",High,High,Clean
+22,newsbytesapp.com,NewsBytes,NewsBytes,Web,80,15000000,"English, Hindi",News,"Women 25-34 Metro, Male 18-34",High,Medium,Clean
+23,cricbuzz.com,Cricbuzz,Times Internet,Web,70,60000000,"English, Hindi",Sports,"Male 18-34, Mass Family",High,High,Heavy male sports skew
+24,navbharattimes.indiatimes.com,Navbharat Times,Times Internet,Web,70,40000000,Hindi,News,Mass Family,Medium,High,Clean
+25,learncbse.in,LearnCBSE,LearnCBSE,Web,70,10000000,English,Education,Mass Family,Medium,Medium,Student/parent K-12 traffic; seasonal exam spikes
+26,hindustantimes.com,Hindustan Times,HT Media,Web,70,60000000,English,News,"Affluent Metro, Women 25-34 Metro",High,High,Clean
+27,livehindustan.com,Live Hindustan,HT Media,Web,70,45000000,Hindi,News,Mass Family,Low,High,Strong Hindi heartland (UP/Bihar/MP) skew
+28,jagran.com,Dainik Jagran,Jagran Prakashan,Web,70,50000000,Hindi,News,Mass Family,Low,High,Strong Hindi heartland skew
+29,eenadu.net,Eenadu,Ramoji Group,Web,70,20000000,Telugu,News,Mass Family,Medium,High,Telugu regional news (AP & Telangana)
+30,aajtak.in,Aaj Tak Web,India Today Group,Web,70,70000000,Hindi,News,Mass Family,Medium,High,Overlaps with Aaj Tak Live TV App

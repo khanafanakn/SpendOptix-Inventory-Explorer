@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SpendOptix - Inventory Explorer</title>
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --card-hover:#263349; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --accent-soft:rgba(56,189,248,0.15); --green:#22c55e; --amber:#f59e0b; --red:#ef4444; }
+  * { box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  body { margin:0; background:var(--bg); color:var(--text); }
+  header { background:#0b1120; border-bottom:1px solid var(--border); padding:16px 24px; display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:20; }
+  .brand { display:flex; align-items:center; gap:10px; }
+  .brand-badge { background:var(--accent); color:#0f172a; font-weight:800; padding:4px 10px; border-radius:6px; font-size:13px; }
+  .brand h1 { font-size:18px; margin:0; }
+  .brief-btn { background:linear-gradient(135deg,#0284c7,#2563eb); color:white; border:none; padding:9px 14px; border-radius:8px; font-weight:600; cursor:pointer; font-size:13px; }
+  .reset-btn { background:transparent; color:var(--muted); border:1px solid var(--border); padding:8px 12px; border-radius:8px; cursor:pointer; font-size:13px; margin-left:8px; }
+  .layout { display:grid; grid-template-columns:280px 1fr 320px; gap:20px; padding:20px 24px; max-width:1560px; margin:0 auto; }
+  @media (max-width:1150px) { .layout { grid-template-columns:1fr; } }
+  .panel { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; height:fit-content; }
+  .panel h2 { font-size:14px; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); margin:0 0 14px 0; }
+  .filter-group { margin-bottom:16px; }
+  .filter-group label { display:block; font-size:12px; font-weight:600; margin-bottom:6px; color:#cbd5e1; }
+  select, input[type="text"], input[type="number"] { width:100%; background:#0f172a; border:1px solid var(--border); color:var(--text); padding:8px 10px; border-radius:8px; font-size:13px; }
+  input[type="range"] { width:100%; accent-color:var(--accent); }
+  .chip-row { display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { background:#0f172a; border:1px solid var(--border); color:var(--muted); padding:5px 10px; border-radius:999px; font-size:12px; cursor:pointer; user-select:none; }
+  .chip.active { background:var(--accent-soft); border-color:var(--accent); color:var(--accent); font-weight:600; }
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px; }
+  @media (max-width:700px) { .kpis { grid-template-columns:repeat(2,1fr); } }
+  .kpi { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:12px 14px; }
+  .kpi .lbl { font-size:11px; color:var(--muted); text-transform:uppercase; }
+  .kpi .val { font-size:20px; font-weight:700; margin-top:4px; }
+  .toolbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:10px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:12px; }
+  .prop-card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; display:flex; flex-direction:column; justify-content:space-between; }
+  .prop-card:hover { background:var(--card-hover); border-color:#475569; }
+  .prop-card.selected { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
+  .card-top { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+  .prop-title { font-weight:700; font-size:15px; margin:0; }
+  .parent-sub { font-size:11px; color:var(--muted); margin-top:2px; }
+  .badge { font-size:11px; padding:2px 8px; border-radius:6px; font-weight:600; white-space:nowrap; }
+  .type-OTT { background:rgba(168,85,247,0.2); color:#d8b4fe; }
+  .type-CTV { background:rgba(56,189,248,0.2); color:#7dd3fc; }
+  .type-Web { background:rgba(34,197,94,0.2); color:#86efac; }
+  .conf-High { color:var(--green); }
+  .conf-Medium { color:var(--amber); }
+  .conf-Low { color:var(--red); }
+  .metrics { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0; background:#0f172a; padding:8px 10px; border-radius:8px; }
+  .metrics div span { display:block; font-size:11px; color:var(--muted); }
+  .metrics div strong { font-size:14px; }
+  .tags { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:10px; }
+  .tag { font-size:11px; background:#0f172a; border:1px solid #334155; padding:2px 7px; border-radius:5px; color:#cbd5e1; }
+  .flag-note { font-size:11px; color:#fbbf24; background:rgba(245,158,11,0.1); padding:6px 8px; border-radius:6px; margin-bottom:10px; }
+  .select-btn { width:100%; padding:8px; border-radius:8px; border:1px solid var(--border); background:#0f172a; color:var(--text); font-weight:600; cursor:pointer; font-size:12px; }
+  .prop-card.selected .select-btn { background:var(--accent); color:#0f172a; border-color:var(--accent); }
+  .plan-item { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); font-size:13px; }
+  .plan-summary { background:#0f172a; border-radius:8px; padding:12px; margin-top:12px; font-size:13px; }
+  .plan-summary div { display:flex; justify-content:space-between; margin-bottom:6px; }
+  .brief-banner { display:none; background:rgba(2,132,199,0.15); border:1px solid #0284c7; border-radius:10px; padding:12px 16px; margin-bottom:16px; font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="brand-badge">SpendOptix</span><h1>Inventory Explorer &amp; Media Planner</h1></div>
+  <div><button class="brief-btn" onclick="applyTestBrief()">Load Assignment Test Brief</button><button class="reset-btn" onclick="resetFilters()">Reset All</button></div>
+</header>
+<div class="layout">
+  <aside class="panel">
+    <h2>Inventory Filters</h2>
+    <div class="filter-group"><label>Search Property / Parent Brand</label><input type="text" id="searchInput" placeholder="e.g., JioHotstar, ZEE5..." oninput="render()" /></div>
+    <div class="filter-group"><label>Platform Type</label><div class="chip-row" id="typeChips"><div class="chip active" data-val="ALL" onclick="toggleChip('type', this)">All</div><div class="chip" data-val="OTT" onclick="toggleChip('type', this)">OTT</div><div class="chip" data-val="CTV" onclick="toggleChip('type', this)">CTV</div><div class="chip" data-val="Web" onclick="toggleChip('type', this)">Web</div></div></div>
+    <div class="filter-group"><label>Max CPM (INR): <span id="cpmVal" style="color:var(--accent)">350</span></label><input type="range" id="cpmRange" min="50" max="350" step="5" value="350" oninput="document.getElementById('cpmVal').innerText=this.value; render()" /></div>
+    <div class="filter-group"><label>Language</label><select id="langFilter" onchange="render()"><option value="ALL">All Languages</option><option value="Hindi">Hindi</option><option value="English">English</option><option value="Tamil">Tamil</option><option value="Telugu">Telugu</option><option value="Korean/Asian">Korean / Asian</option></select></div>
+    <div class="filter-group"><label>Content Category</label><select id="catFilter" onchange="render()"><option value="ALL">All Categories</option><option value="Entertainment">Premium Video / Entertainment</option><option value="News">News &amp; Finance</option><option value="Sports">Sports</option><option value="FAST/OEM">FAST / OEM Aggregator</option><option value="Micro-Drama">Short / Micro-Drama</option><option value="Education">Education</option></select></div>
+    <div class="filter-group"><label>Audience Focus</label><select id="audFilter" onchange="render()"><option value="ALL">All Audiences</option><option value="Women 25-34 Metro">Women 25-34 - Metro</option><option value="Mass Family">Mass Family</option><option value="Male 18-34">Male 18-34</option><option value="Affluent Metro">Affluent Metro</option></select></div>
+    <div class="filter-group"><label>Data Confidence</label><select id="confFilter" onchange="render()"><option value="ALL">All Confidence Levels</option><option value="High">High Confidence Only</option><option value="Medium">Medium &amp; Above</option></select></div>
+    <div class="filter-group"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="groupParent" onchange="render()" />Group by Parent Brand</label></div>
+  </aside>
+  <main>
+    <div class="brief-banner" id="briefBanner"><strong>Active Test Brief:</strong> Women 25-34 - Metros - Hindi &amp; English - Premium Video (OTT/CTV) - Max CPM INR 250.</div>
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">Matching Properties</div><div class="val" id="kpiCount">30</div></div>
+      <div class="kpi"><div class="lbl">Combined Monthly Users</div><div class="val" id="kpiReach">0M</div></div>
+      <div class="kpi"><div class="lbl">Avg CPM (INR)</div><div class="val" id="kpiCpm">0</div></div>
+      <div class="kpi"><div class="lbl">High-Confidence Share</div><div class="val" id="kpiConf">0%</div></div>
+    </div>
+    <div class="toolbar">
+      <div style="font-size:13px;color:var(--muted);" id="resultSubtitle">Showing all 30 cleaned inventory properties</div>
+      <select id="sortSelect" onchange="render()" style="width:auto;"><option value="reach_desc">Sort: Monthly Users (High to Low)</option><option value="cpm_asc">Sort: CPM (Low to High)</option><option value="cpm_desc">Sort: CPM (High to Low)</option><option value="conf">Sort: Confidence</option></select>
+    </div>
+    <div class="cards" id="cardsContainer"></div>
+  </main>
+  <aside class="panel">
+    <h2>Media Plan Builder</h2>
+    <div class="filter-group"><label>Campaign Budget (INR Lakhs)</label><input type="number" id="budgetInput" value="50" min="1" oninput="renderPlan()" /></div>
+    <div id="planList" style="color:var(--muted);font-size:13px;">Select properties from the explorer to build a media plan.</div>
+    <div class="plan-summary" id="planSummary" style="display:none;">
+      <div><span>Selected Properties:</span><strong id="sumProps">0</strong></div>
+      <div><span>Blended CPM:</span><strong id="sumCpm">0</strong></div>
+      <div><span>Est. Impressions:</span><strong id="sumImps">0</strong></div>
+      <div><span>Gross Reach:</span><strong id="sumGross">0M</strong></div>
+      <div style="border-top:1px solid var(--border);padding-top:6px;margin-top:6px;"><span style="color:var(--accent);">Est. Deduplicated Reach:</span><strong id="sumDedup" style="color:var(--accent);">0M</strong></div>
+    </div>
+  </aside>
+</div>
+<script>
+const RAW_INVENTORY = [
+  { id: 1, name: "JioHotstar", parent: "JioStar", type: "OTT", cpm: 155, users: 350000000, langs: ["Hindi", "English", "Tamil", "Telugu"], cat: "Entertainment", aud: ["Women 25-34 Metro", "Mass Family", "Male 18-34"], metro: "High", conf: "High", flag: "" },
+  { id: 2, name: "DramaBox - Stream Drama Shorts", parent: "StoryMatrix", type: "OTT", cpm: 155, users: 7350000, langs: ["Hindi", "English"], cat: "Micro-Drama", aud: ["Women 25-34 Metro"], metro: "High", conf: "Medium", flag: "Vertical micro-drama format; high female 18-34 skew." },
+  { id: 3, name: "Hindi News:Aaj Tak Live TV App", parent: "India Today Group", type: "OTT", cpm: 110, users: 15000000, langs: ["Hindi"], cat: "News", aud: ["Mass Family", "Male 18-34"], metro: "Medium", conf: "High", flag: "Live news stream classified under OTT; overlaps with aajtak.in." },
+  { id: 4, name: "ZEE5: Movies, TV Shows, Series", parent: "Zee Entertainment", type: "OTT", cpm: 180, users: 79000000, langs: ["Hindi", "English", "Tamil", "Telugu"], cat: "Entertainment", aud: ["Women 25-34 Metro", "Mass Family"], metro: "High", conf: "High", flag: "" },
+  { id: 5, name: "Viki: Asian Dramas & Movies", parent: "Rakuten Viki", type: "OTT", cpm: 180, users: 800000, langs: ["English", "Korean/Asian"], cat: "Entertainment", aud: ["Women 25-34 Metro"], metro: "High", conf: "Medium", flag: "Niche K-drama OTT with strong metro female 18-34 engagement." },
+  { id: 6, name: "JioTV+: LiveTV & OTTs", parent: "Reliance Jio", type: "OTT", cpm: 155, users: 18000000, langs: ["Hindi", "English", "Tamil", "Telugu"], cat: "Entertainment", aud: ["Mass Family", "Women 25-34 Metro"], metro: "High", conf: "High", flag: "Identical 18M reach on OTT and CTV rows." },
+  { id: 7, name: "Sun NXT - Live TV & Movies", parent: "Sun TV Network", type: "OTT", cpm: 245, users: 12500000, langs: ["Tamil", "Telugu"], cat: "Entertainment", aud: ["Mass Family"], metro: "Medium", conf: "High", flag: "Primarily South Indian regional languages." },
+  { id: 8, name: "Plex: Find Movies & TV Shows", parent: "Plex Inc.", type: "OTT", cpm: 265, users: 200000, langs: ["English"], cat: "Entertainment", aud: ["Affluent Metro", "Male 18-34"], metro: "High", conf: "Medium", flag: "CPM (INR 265) exceeds INR 250 ceiling." },
+  { id: 9, name: "Soda Reels - Drama & show", parent: "Soda Reels", type: "OTT", cpm: 110, users: 150000, langs: ["English", "Hindi"], cat: "Micro-Drama", aud: ["Women 25-34 Metro"], metro: "Medium", conf: "Low", flag: "Unverified Indian MAU disclosure." },
+  { id: 10, name: "Fun Drama - Watch Short Dramas", parent: "Fun Drama", type: "OTT", cpm: 155, users: 50000, langs: ["English"], cat: "Micro-Drama", aud: ["Women 25-34 Metro"], metro: "Medium", conf: "Low", flag: "Very small scale (50K)." },
+  { id: 11, name: "Coolita Channel", parent: "Coolita OS", type: "CTV", cpm: 205, users: 2000000, langs: ["Hindi", "English"], cat: "FAST/OEM", aud: ["Mass Family"], metro: "Low", conf: "Low", flag: "Budget smart-TV OS FAST channels." },
+  { id: 12, name: "JioHotstar", parent: "JioStar", type: "CTV", cpm: 220, users: 35000000, langs: ["Hindi", "English", "Tamil", "Telugu"], cat: "Entertainment", aud: ["Women 25-34 Metro", "Mass Family", "Affluent Metro"], metro: "High", conf: "High", flag: "" },
+  { id: 13, name: "Jiotv+", parent: "Reliance Jio", type: "CTV", cpm: 165, users: 18000000, langs: ["Hindi", "English", "Tamil", "Telugu"], cat: "Entertainment", aud: ["Mass Family", "Women 25-34 Metro"], metro: "High", conf: "High", flag: "Overlaps with Jio Setup Box and JioTV+ OTT." },
+  { id: 14, name: "Browser TV Web - BrowseHere", parent: "TCL / BrowseHere", type: "CTV", cpm: 220, users: 3000000, langs: ["English", "Hindi"], cat: "FAST/OEM", aud: ["Mass Family"], metro: "Medium", conf: "Low", flag: "CTV web browser utility." },
+  { id: 15, name: "TCL CHANNEL", parent: "TCL Electronics", type: "CTV", cpm: 220, users: 3500000, langs: ["English", "Hindi"], cat: "FAST/OEM", aud: ["Mass Family"], metro: "Medium", conf: "Medium", flag: "OEM FAST aggregator." },
+  { id: 16, name: "Jio Setup Box", parent: "Reliance Jio", type: "CTV", cpm: 165, users: 15000000, langs: ["Hindi", "English", "Tamil", "Telugu"], cat: "FAST/OEM", aud: ["Mass Family"], metro: "High", conf: "High", flag: "STB launcher inventory; overlaps with Jiotv+." },
+  { id: 17, name: "Xiaomi TV+: Watch Live TV", parent: "Xiaomi", type: "CTV", cpm: 245, users: 5846400, langs: ["Hindi", "English"], cat: "FAST/OEM", aud: ["Mass Family", "Affluent Metro"], metro: "High", conf: "Medium", flag: "OEM FAST service." },
+  { id: 18, name: "SAMSUNG TV PLUS", parent: "Samsung", type: "CTV", cpm: 330, users: 8000000, langs: ["Hindi", "English"], cat: "FAST/OEM", aud: ["Affluent Metro", "Women 25-34 Metro"], metro: "High", conf: "Medium", flag: "CPM (INR 330) exceeds INR 250 cap." },
+  { id: 19, name: "ZEE5: Movies, TV Shows, Series", parent: "Zee Entertainment", type: "CTV", cpm: 235, users: 7500000, langs: ["Hindi", "English", "Tamil", "Telugu"], cat: "Entertainment", aud: ["Women 25-34 Metro", "Mass Family"], metro: "High", conf: "High", flag: "" },
+  { id: 20, name: "MovieArk: Stream Movies & Live", parent: "MovieArk", type: "CTV", cpm: 220, users: 1245600, langs: ["English", "Hindi"], cat: "FAST/OEM", aud: ["Mass Family"], metro: "Medium", conf: "Low", flag: "Limited third-party verification." },
+  { id: 21, name: "moneycontrol.com", parent: "Network18", type: "Web", cpm: 85, users: 44860000, langs: ["English", "Hindi"], cat: "News", aud: ["Affluent Metro", "Male 18-34"], metro: "High", conf: "High", flag: "" },
+  { id: 22, name: "newsbytesapp.com", parent: "NewsBytes", type: "Web", cpm: 80, users: 15000000, langs: ["English", "Hindi"], cat: "News", aud: ["Women 25-34 Metro", "Male 18-34"], metro: "High", conf: "Medium", flag: "" },
+  { id: 23, name: "cricbuzz.com", parent: "Times Internet", type: "Web", cpm: 70, users: 60000000, langs: ["English", "Hindi"], cat: "Sports", aud: ["Male 18-34", "Mass Family"], metro: "High", conf: "High", flag: "Heavy male sports skew." },
+  { id: 24, name: "navbharattimes.indiatimes.com", parent: "Times Internet", type: "Web", cpm: 70, users: 40000000, langs: ["Hindi"], cat: "News", aud: ["Mass Family"], metro: "Medium", conf: "High", flag: "" },
+  { id: 25, name: "learncbse.in", parent: "LearnCBSE", type: "Web", cpm: 70, users: 10000000, langs: ["English"], cat: "Education", aud: ["Mass Family"], metro: "Medium", conf: "Medium", flag: "Student/parent K-12 traffic." },
+  { id: 26, name: "hindustantimes.com", parent: "HT Media", type: "Web", cpm: 70, users: 60000000, langs: ["English"], cat: "News", aud: ["Affluent Metro", "Women 25-34 Metro"], metro: "High", conf: "High", flag: "" },
+  { id: 27, name: "livehindustan.com", parent: "HT Media", type: "Web", cpm: 70, users: 45000000, langs: ["Hindi"], cat: "News", aud: ["Mass Family"], metro: "Low", conf: "High", flag: "Hindi heartland skew." },
+  { id: 28, name: "jagran.com", parent: "Jagran Prakashan", type: "Web", cpm: 70, users: 50000000, langs: ["Hindi"], cat: "News", aud: ["Mass Family"], metro: "Low", conf: "High", flag: "Hindi heartland skew." },
+  { id: 29, name: "eenadu.net", parent: "Ramoji Group", type: "Web", cpm: 70, users: 20000000, langs: ["Telugu"], cat: "News", aud: ["Mass Family"], metro: "Medium", conf: "High", flag: "Telugu regional news." },
+  { id: 30, name: "aajtak.in", parent: "India Today Group", type: "Web", cpm: 70, users: 70000000, langs: ["Hindi"], cat: "News", aud: ["Mass Family"], metro: "Medium", conf: "High", flag: "" }
+];
+let state = { type: "ALL", selectedIds: new Set(), briefActive: false };
+function fmtUsers(n) { return n >= 1000000 ? (n / 1000000).toFixed(1).replace(/\.0$/, "") + "M" : (n / 1000).toFixed(0) + "K"; }
+function toggleChip(key, el) { state.briefActive = false; document.getElementById("briefBanner").style.display = "none"; document.querySelectorAll("#typeChips .chip").forEach(c => c.classList.remove("active")); el.classList.add("active"); state[key] = el.dataset.val; render(); }
+function applyTestBrief() { resetFilters(false); state.briefActive = true; document.getElementById("briefBanner").style.display = "block"; document.getElementById("cpmRange").value = 250; document.getElementById("cpmVal").innerText = "250"; document.getElementById("catFilter").value = "Entertainment"; document.getElementById("audFilter").value = "Women 25-34 Metro"; document.getElementById("confFilter").value = "Medium"; render(); }
+function resetFilters(clearPlan = true) { state.type = "ALL"; state.briefActive = false; document.getElementById("briefBanner").style.display = "none"; document.querySelectorAll("#typeChips .chip").forEach(c => c.classList.toggle("active", c.dataset.val === "ALL")); document.getElementById("searchInput").value = ""; document.getElementById("cpmRange").value = 350; document.getElementById("cpmVal").innerText = "350"; document.getElementById("langFilter").value = "ALL"; document.getElementById("catFilter").value = "ALL"; document.getElementById("audFilter").value = "ALL"; document.getElementById("confFilter").value = "ALL"; document.getElementById("groupParent").checked = false; if (clearPlan) state.selectedIds.clear(); render(); }
+function toggleSelect(id) { if (state.selectedIds.has(id)) state.selectedIds.delete(id); else state.selectedIds.add(id); render(); }
+function getFiltered() {
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const maxCpm = Number(document.getElementById("cpmRange").value);
+  const lang = document.getElementById("langFilter").value;
+  const cat = document.getElementById("catFilter").value;
+  const aud = document.getElementById("audFilter").value;
+  const conf = document.getElementById("confFilter").value;
+  return RAW_INVENTORY.filter(item => {
+    if (state.type !== "ALL" && item.type !== state.type) return false;
+    if (item.cpm > maxCpm) return false;
+    if (q && !item.name.toLowerCase().includes(q) && !item.parent.toLowerCase().includes(q)) return false;
+    if (lang !== "ALL" && !item.langs.includes(lang)) return false;
+    if (cat !== "ALL" && item.cat !== cat) return false;
+    if (aud !== "ALL" && !item.aud.includes(aud)) return false;
+    if (conf === "High" && item.conf !== "High") return false;
+    if (conf === "Medium" && item.conf === "Low") return false;
+    if (state.briefActive && ((!item.langs.includes("Hindi") && !item.langs.includes("English")) || item.type === "Web")) return false;
+    return true;
+  });
+}
+function render() {
+  let items = getFiltered();
+  const groupParent = document.getElementById("groupParent").checked;
+  const sortBy = document.getElementById("sortSelect").value;
+  if (groupParent) {
+    const map = new Map();
+    items.forEach(it => {
+      if (!map.has(it.parent)) map.set(it.parent, { ...it, name: it.parent + " (Rolled Up)", users: it.users, cpmSum: it.cpm, count: 1, subTypes: new Set([it.type]) });
+      else { const g = map.get(it.parent); g.users = Math.round(g.users + it.users * 0.85); g.cpmSum += it.cpm; g.count += 1; g.subTypes.add(it.type); g.cpm = Math.round(g.cpmSum / g.count); g.flag = `Rolled up ${g.count} properties (${Array.from(g.subTypes).join(" + ")}) with 15% overlap deduction.`; }
+    });
+    items = Array.from(map.values());
+  }
+  const confRank = { High: 3, Medium: 2, Low: 1 };
+  items.sort((a, b) => sortBy === "reach_desc" ? b.users - a.users : sortBy === "cpm_asc" ? a.cpm - b.cpm : sortBy === "cpm_desc" ? b.cpm - a.cpm : confRank[b.conf] - confRank[a.conf]);
+  const totalReach = items.reduce((s, x) => s + x.users, 0);
+  const avgCpm = items.length ? Math.round(items.reduce((s, x) => s + x.cpm, 0) / items.length) : 0;
+  const highCount = items.filter(x => x.conf === "High").length;
+  document.getElementById("kpiCount").innerText = items.length;
+  document.getElementById("kpiReach").innerText = fmtUsers(totalReach);
+  document.getElementById("kpiCpm").innerText = "INR " + avgCpm;
+  document.getElementById("kpiConf").innerText = items.length ? Math.round((highCount / items.length) * 100) + "%" : "0%";
+  document.getElementById("resultSubtitle").innerText = `Showing ${items.length} ${groupParent ? "parent brands" : "inventory properties"}`;
+  document.getElementById("cardsContainer").innerHTML = items.map(item => {
+    const isSel = state.selectedIds.has(item.id);
+    return `<div class="prop-card ${isSel ? "selected" : ""}"><div><div class="card-top"><div><h3 class="prop-title">${item.name}</h3><div class="parent-sub">Parent: ${item.parent} &bull; <span class="conf-${item.conf}">&#9679; ${item.conf} Confidence</span></div></div><span class="badge type-${item.type}">${item.type}</span></div><div class="metrics"><div><span>CPM Rate</span><strong>INR ${item.cpm}</strong></div><div><span>Monthly Users</span><strong>${fmtUsers(item.users)}</strong></div></div><div class="tags"><span class="tag">${item.cat}</span><span class="tag">${item.langs.join(", ")}</span><span class="tag">Metro: ${item.metro}</span></div>${item.flag ? `<div class="flag-note">Warning: ${item.flag}</div>` : ""}</div><button class="select-btn" onclick="toggleSelect(${item.id})">${isSel ? "Added to Media Plan" : "+ Add to Media Plan"}</button></div>`;
+  }).join("");
+  renderPlan();
+}
+function renderPlan() {
+  const selected = RAW_INVENTORY.filter(x => state.selectedIds.has(x.id));
+  const listEl = document.getElementById("planList");
+  const sumEl = document.getElementById("planSummary");
+  if (!selected.length) { listEl.innerHTML = "Select properties from the explorer to build a media plan."; sumEl.style.display = "none"; return; }
+  listEl.innerHTML = selected.map(s => `<div class="plan-item"><div><strong>${s.name}</strong><br><span style="font-size:11px;color:var(--muted)">${s.type} &bull; INR ${s.cpm} CPM</span></div><button onclick="toggleSelect(${s.id})" style="background:none;border:none;color:var(--red);cursor:pointer;font-weight:bold;">X</button></div>`).join("");
+  const budgetInr = (Number(document.getElementById("budgetInput").value) || 0) * 100000;
+  const blendedCpm = selected.reduce((s, x) => s + x.cpm, 0) / selected.length;
+  const estImps = blendedCpm > 0 ? Math.round((budgetInr / blendedCpm) * 1000) : 0;
+  const grossReach = selected.reduce((s, x) => s + x.users, 0);
+  const dedupReach = selected.length > 1 ? Math.round(grossReach * 0.78) : grossReach;
+  document.getElementById("sumProps").innerText = selected.length;
+  document.getElementById("sumCpm").innerText = "INR " + Math.round(blendedCpm);
+  document.getElementById("sumImps").innerText = estImps.toLocaleString("en-IN");
+  document.getElementById("sumGross").innerText = fmtUsers(grossReach);
+  document.getElementById("sumDedup").innerText = fmtUsers(dedupReach);
+  sumEl.style.display = "block";
+}
+render();
+</script>
+</body>
+</html>
